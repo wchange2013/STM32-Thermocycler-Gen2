@@ -1,0 +1,385 @@
+{
+    "version": 2,
+    "cmakeMinimumRequired": {
+        "major": 3,
+        "minor": 20,
+        "patch": 0
+    },
+    "configurePresets": [
+        {
+            "name": "arduino",
+            "displayName": "Arduino modules",
+            "description": "Build modules firmwares that use Arduino compilers (tempdeck, magdeck, thermocycler)",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build-arduino/",
+            "cacheVariables": {
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/ArduinoToolchain.cmake",
+                "ARDUINO_IDE_VERSION": "1.8.10",
+                "OPENTRONS_BOARDS_VERSION": "1.3.0",
+                "OPENTRONS_SAMD_BOARDS_VERSION": "1.1.0",
+                "ARDUINO_SAMD_VESION": "1.6.21",
+                "CMAKE_FIND_APPBUNDLE": "NEVER",
+                "TC_DUMMY_BOARD": false,
+                "TC_LID_WARNING": false,
+                "TC_HFQ_PWM": false,
+                "TC_HW_VERSION": "4",
+                "TC_RGBW_NEO": true,
+                "TC_VOLUME_DEPENDENCY": true,
+                "TC_LID_TESTING": false,
+                "MODULE_TYPE": "arduino",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/dist"
+            }
+        },
+        {
+            "name": "stm32-cross",
+            "displayName": "STM32 module cross-compilation",
+            "description": "Build module application firmware for modules that use STM32, for flashing onto boards",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build-stm32-cross",
+            "cacheVariables": {
+                "CMAKE_EXPORT_COMPILE_COMMANDS": true,
+                "CMAKE_MODULE_PATH": "${sourceDir}/cmake",
+                "MODULE_TYPE": "stm32",
+                "CMAKE_FIND_APPBUNDLE": "NEVER",
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/STM32CortexM4GCCCrossToolchain.cmake",
+                "CMAKE_BUILD_TYPE": "MinSizeRel",
+                "CMAKE_INSTALL_PREFIX": "${sourceDir}/dist"
+            }
+        },
+        {
+            "name": "stm32-host",
+            "displayName": "STM32 module host compilation for tests",
+            "description": "Build module libraries and test executables for modules that use STM32",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build-stm32-host",
+            "cacheVariables": {
+                "MODULE_TYPE": "stm32",
+                "CMAKE_FIND_APPBUNDLE": "NEVER",
+                "CMAKE_EXPORT_COMPILE_COMMANDS": true
+            }
+        },
+        {
+            "name": "stm32-host-gcc10",
+            "inherits": "stm32-host",
+            "displayName": "STM32 module host builds forcing g++",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "gcc-10",
+                "CMAKE_CXX_COMPILER": "g++-10"
+            }
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "cross",
+            "displayName": "cross",
+            "description": "Base preset for cross-compilation",
+            "configurePreset": "stm32-cross",
+            "jobs": 8,
+            "targets": [
+                "reference-module",
+                "thermocycler-gen2",
+                "heater-shaker",
+                "tempdeck-gen3",
+                "flex-stacker",
+                "vacuum-module"
+            ]
+        },
+        {
+            "name": "host",
+            "displayName": "host",
+            "description": "Base preset for host-compilation",
+            "configurePreset": "stm32-host",
+            "jobs": 8,
+            "targets": [
+                "reference-module-build-and-test",
+                "thermocycler-gen2-build-and-test",
+                "heater-shaker-build-and-test",
+                "tempdeck-gen3-build-and-test",
+                "flex-stacker-build-and-test",
+                "vacuum-module-build-and-test"
+            ]
+        },
+        {
+            "name": "reference-module-binary",
+            "displayName": "reference-module binary",
+            "description": "Build the reference-module cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "reference-module"
+            ]
+        },
+        {
+            "name": "reference-module-debug",
+            "displayName": "reference-module debug",
+            "description": "Build the reference-module cross debug",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "reference-module-debug"
+            ]
+        },
+        {
+            "name": "thermocycler-gen2-binary",
+            "displayName": "thermocycler gen2 binary",
+            "description": "Build the thermocycler-gen2 cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "thermocycler-gen2"
+            ]
+        },
+        {
+            "name": "thermocycler-gen2-debug",
+            "displayName": "thermocycler gen2 debug",
+            "description": "Build the thermocycler-gen2 cross debug",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "thermocycler-gen2-debug"
+            ]
+        },
+        {
+            "name": "heater-shaker-binary",
+            "displayName": "heater/shaker binary",
+            "description": "Build the heater-shaker cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "heater-shaker"
+            ]
+        },
+        {
+            "name": "heater-shaker-debug",
+            "displayName": "heater/shaker debug",
+            "description": "Build the heater-shaker cross debug",
+            "configurePreset": "stm32-cross",
+            "targets": [
+                "heater-shaker-debug"
+            ]
+        },
+        {
+            "name": "tempdeck-gen3-binary",
+            "displayName": "tempdeck-gen3 binary",
+            "description": "Build the tempdeck-gen3 cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "tempdeck-gen3"
+            ]
+        },
+        {
+            "name": "tempdeck-gen3-debug",
+            "displayName": "thermocycler gen2 debug",
+            "description": "Build the tempdeck-gen3 cross debug",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "tempdeck-gen3-debug"
+            ]
+        },
+        {
+            "name": "flex-stacker-binary",
+            "displayName": "flex-stacker binary",
+            "description": "Build the flex-stacker cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "flex-stacker"
+            ]
+        },
+        {
+            "name": "flex-stacker-debug",
+            "displayName": "flex-stacker debug",
+            "description": "Build the flex-stacker cross debug",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "flex-stacker-debug"
+            ]
+        },
+        {
+            "name": "vacuum-module-binary",
+            "displayName": "vacuum-module binary",
+            "description": "Build the vacuum-module cross binary",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "vacuum-module"
+            ]
+        },
+        {
+            "name": "vacuum-module-debug",
+            "displayName": "vacuum-module debug",
+            "description": "Build the vacuum-module cross debug",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "vacuum-module-debug"
+            ]
+        },
+        {
+            "name": "lint",
+            "displayName": "lint all",
+            "description": "Runs clang-tidy on all targets",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "reference-module-lint",
+                "heater-shaker-lint",
+                "common-lint",
+                "thermocycler-gen2-lint",
+                "tempdeck-gen3-lint",
+                "flex-stacker-lint",
+                "vacuum-module-lint"
+            ]
+        },
+        {
+            "name": "format-firmware",
+            "displayName": "format  firmware",
+            "description": "Runs clang-format on all targets",
+            "configurePreset": "stm32-cross",
+            "jobs": 4,
+            "targets": [
+                "reference-module-format",
+                "heater-shaker-format",
+                "common-format",
+                "thermocycler-gen2-format",
+                "tempdeck-gen3-format",
+                "flex-stacker-format",
+                "vacuum-module-format"
+            ]
+        },
+        {
+            "name": "format-host",
+            "displayName": "format host",
+            "description": "Runs clang-format on all targets",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "reference-module-format",
+                "heater-shaker-format",
+                "common-format",
+                "thermocycler-gen2-format",
+                "tempdeck-gen3-format",
+                "flex-stacker-format",
+                "vacuum-module-format"
+            ]
+        },
+        {
+            "name": "simulators",
+            "displayName": "simulators",
+            "description": "Runs simulator target for all subprojects",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "reference-module-simulator",
+                "heater-shaker-simulator",
+                "thermocycler-gen2-simulator",
+                "tempdeck-gen3-simulator",
+                "flex-stacker-simulator",
+                "vacuum-module-simulator"
+            ]
+        },
+        {
+            "name": "simulators-gcc10",
+            "displayName": "simulators gcc10",
+            "description": "Runs simulator target for all subprojects using gcc10 (osx)",
+            "configurePreset": "stm32-host-gcc10",
+            "jobs": 4,
+            "targets": [
+                "reference-module-simulator",
+                "heater-shaker-simulator",
+                "thermocycler-gen2-simulator",
+                "tempdeck-gen3-simulator",
+                "vacuum-module-simulator"
+            ]
+        },
+        {
+            "name": "tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for all subprojects",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "reference-module-build-and-test",
+                "heater-shaker-build-and-test",
+                "common-build-and-test",
+                "thermocycler-gen2-build-and-test",
+                "tempdeck-gen3-build-and-test",
+                "flex-stacker-build-and-test",
+                "vacuum-module-build-and-test"
+            ]
+        },
+        {
+            "name": "reference-module-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for reference-module",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "reference-module-build-and-test"
+            ]
+        },
+        {
+            "name": "thermocycler-gen2-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for thermocycler-gen2",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "thermocycler-gen2-build-and-test"
+            ]
+        },
+        {
+            "name": "heater-shaker-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for heater-shaker",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "heater-shaker-build-and-test"
+            ]
+        },
+        {
+            "name": "tempdeck-gen3-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for tempdeck-gen3",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "tempdeck-gen3-build-and-test"
+            ]
+        },
+        {
+            "name": "flex-stacker-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for flex-stacker",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "flex-stacker-build-and-test"
+            ]
+        },
+        {
+            "name": "vacuum-module-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for vacuum-module",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "vacuum-module-build-and-test"
+            ]
+        },
+        {
+            "name": "common-tests",
+            "displayName": "tests",
+            "description": "Runs build-and-test target for common code",
+            "configurePreset": "stm32-host",
+            "jobs": 4,
+            "targets": [
+                "common-build-and-test"
+            ]
+        }
+    ]
+}
